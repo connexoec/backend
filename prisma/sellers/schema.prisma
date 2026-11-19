@@ -1,0 +1,13 @@
+// Esquema del contexto "sellers" (antes: proyecto Supabase de la app de vendedores).
+// Los modelos se generan con `pnpm db:pull:sellers` a partir del baseline restaurado
+// (db/baseline/sellers). No se editan a mano hasta terminar la migración.
+generator client {
+  provider               = "prisma-client"
+  output                 = "../../src/generated/prisma-sellers"
+  moduleFormat           = "esm"
+  importFileExtension    = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}

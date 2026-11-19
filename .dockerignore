@@ -1,0 +1,10 @@
+node_modules
+dist
+coverage
+src/generated
+test
+db/baseline
+.env
+.env.*
+.git
+*.md

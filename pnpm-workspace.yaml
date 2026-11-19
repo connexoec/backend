@@ -1,0 +1,6 @@
+allowBuilds:
+  '@prisma/engines': true
+  prisma: true
+  protobufjs: true
+  cpu-features: false
+  ssh2: false

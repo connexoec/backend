@@ -1,0 +1,13 @@
+// Esquema del contexto "clients" (antes: proyecto Supabase de la app de perfiles).
+// Los modelos se generan con `pnpm db:pull:clients` a partir del baseline restaurado
+// (db/baseline/clients). No se editan a mano hasta terminar la migración.
+generator client {
+  provider               = "prisma-client"
+  output                 = "../../src/generated/prisma-clients"
+  moduleFormat           = "esm"
+  importFileExtension    = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}

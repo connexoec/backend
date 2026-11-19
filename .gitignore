@@ -1,0 +1,11 @@
+node_modules/
+dist/
+coverage/
+src/generated/
+.env
+.env.*
+!.env.example
+*.log
+# Dumps con datos reales: nunca al repo. Solo el esquema se versiona.
+db/baseline/**/data*.sql
+db/baseline/**/*.dump
