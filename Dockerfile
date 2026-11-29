@@ -20,6 +20,8 @@ RUN pnpm build && pnpm prune --prod --ignore-scripts
 # ── runtime: imagen mínima, usuario sin privilegios ──────────────────
 FROM node:${NODE_VERSION} AS runtime
 ENV NODE_ENV=production
+# Zona horaria de negocio: las métricas cortan por mes calendario en Ecuador.
+ENV TZ=America/Guayaquil
 WORKDIR /app
 COPY --from=build --chown=node:node /app/package.json ./
 COPY --from=build --chown=node:node /app/node_modules ./node_modules

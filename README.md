@@ -3,11 +3,21 @@
 Backend propio de Connexo en NestJS. Reemplaza a los dos proyectos Supabase
 (apps `clients` y `sellers`) con paridad funcional: primero se migra, después se optimiza.
 
-El análisis de la migración vive en `docs/private/` (no versionado).
+API de sellers: [`docs/SELLERS_API.md`](docs/SELLERS_API.md). El análisis de la migración, el
+progreso y las notas de seguridad viven en `docs/private/` (no versionado).
+
+## Secretos
+
+- Ningún secreto se versiona. La configuración se lee del entorno y se valida con Zod
+  al arrancar (`src/core/config`). `.env.example` es la única plantilla en git.
+- Cualquier variable puede llegar como archivo: `VAR_FILE=/run/secrets/var` (Docker o
+  Kubernetes secrets). Si `VAR` también está definida, gana `VAR`.
+- `.gitignore` excluye `.env*`, llaves y certificados, `secrets/`, los volcados de
+  Supabase (`db/baseline/*`) y `docs/private/`.
 
 ## Stack
 
-NestJS 12 (ESM) · Prisma 7 (adapter `pg`) · PostgreSQL 17 · Redis 7 · Zod · Vitest · Testcontainers · Docker.
+NestJS 12 (ESM) · Prisma 7 (adapter `pg`) · PostgreSQL 17 · Redis 7 (BullMQ, Socket.IO) · Zod · JWT · Vitest · Testcontainers · Docker.
 
 ## Estructura
 
@@ -34,7 +44,7 @@ los servicios dependen de interfaces, no de Prisma.
 ## Desarrollo
 
 ```bash
-cp .env.example .env
+cp .env.example .env          # y completa cada <...>
 pnpm install                 # genera también los clientes Prisma
 docker compose up -d postgres redis
 pnpm start:dev
@@ -63,7 +73,13 @@ La imagen es multi-stage, corre como usuario `node` y expone healthcheck en `/he
 ## Base de datos
 
 ```bash
-pnpm db:pull:clients   # introspecta la base clients → prisma/clients/schema.prisma
-pnpm db:pull:sellers
-pnpm db:generate
+npx prisma migrate deploy --config prisma.sellers.config.ts   # aplica las migraciones de sellers
+pnpm db:generate                                              # regenera los clientes Prisma
+pnpm db:pull:clients                                          # introspección (fase clients)
+```
+
+Importar los datos de sellers desde Supabase (solo lectura):
+
+```bash
+SOURCE_URL=<supabase readonly_user> TARGET_URL=<base propia> scripts/import-sellers-from-supabase.sh
 ```

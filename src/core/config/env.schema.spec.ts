@@ -4,6 +4,7 @@ const valid = {
   CLIENTS_DATABASE_URL: 'postgresql://u:p@localhost:5432/clients',
   SELLERS_DATABASE_URL: 'postgres://u:p@localhost:5432/sellers',
   REDIS_URL: 'redis://localhost:6379',
+  SELLERS_JWT_SECRET: 'x'.repeat(32),
 };
 
 describe('envSchema', () => {
@@ -28,6 +29,7 @@ describe('envSchema', () => {
     'CLIENTS_DATABASE_URL',
     'SELLERS_DATABASE_URL',
     'REDIS_URL',
+    'SELLERS_JWT_SECRET',
   ] as const)('falla si falta %s', (key) => {
     const { [key]: _omit, ...rest } = valid;
     expect(envSchema.safeParse(rest).success).toBe(false);
@@ -41,5 +43,21 @@ describe('envSchema', () => {
       envSchema.safeParse({ ...valid, CLIENTS_DATABASE_URL: 'mysql://x' })
         .success,
     ).toBe(false);
+  });
+
+  it('rechaza un secreto JWT corto', () => {
+    expect(
+      envSchema.safeParse({ ...valid, SELLERS_JWT_SECRET: 'corto' }).success,
+    ).toBe(false);
+  });
+
+  it('normaliza el correo del admin maestro y trata vacío como ausente', () => {
+    const env = envSchema.parse({
+      ...valid,
+      SELLERS_MASTER_ADMIN_EMAIL: '  Admin@Connexo.EC ',
+      SELLERS_MASTER_ADMIN_PASSWORD: '',
+    });
+    expect(env.SELLERS_MASTER_ADMIN_EMAIL).toBe('admin@connexo.ec');
+    expect(env.SELLERS_MASTER_ADMIN_PASSWORD).toBeUndefined();
   });
 });

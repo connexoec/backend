@@ -1,11 +1,42 @@
+# ── Dependencias y artefactos ──────────────────────────────────────────
 node_modules/
 dist/
 coverage/
 src/generated/
+*.log
+*.tsbuildinfo
+
+# ── Secretos: nunca al repo ────────────────────────────────────────────
+# Variables de entorno reales. Solo se versiona la plantilla .env.example.
 .env
 .env.*
 !.env.example
-*.log
-# Dumps con datos reales: nunca al repo. Solo el esquema se versiona.
-db/baseline/**/data*.sql
-db/baseline/**/*.dump
+# Archivos de secretos (Docker/Kubernetes secrets, llaves, certificados).
+secrets/
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.jks
+id_rsa*
+*.secret
+*.secrets
+credentials*.json
+service-account*.json
+client_secret*.json
+
+# ── Datos e información interna de producción ──────────────────────────
+# Volcados de Supabase (esquema, Edge Functions y metadatos): solo en local.
+db/baseline/*
+!db/baseline/README.md
+_dumps/
+*.dump
+*.sql.gz
+# Documentación interna (análisis, notas de seguridad, progreso).
+docs/private/
+
+# ── Editor / SO ────────────────────────────────────────────────────────
+.idea/
+.vscode/
+.DS_Store

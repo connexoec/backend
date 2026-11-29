@@ -6,7 +6,7 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-connexo}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-connexo}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD en .env}
       POSTGRES_DB: connexo_clients
     volumes:
       - postgres-data:/var/lib/postgresql/data
@@ -33,6 +33,22 @@ services:
       timeout: 3s
       retries: 10
 
+  # Aplica las migraciones Prisma y termina. La API arranca solo si salió bien.
+  migrate:
+    build:
+      context: .
+      target: deps
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      SELLERS_DATABASE_URL: postgresql://${POSTGRES_USER:-connexo}:${POSTGRES_PASSWORD}@postgres:5432/connexo_sellers
+    command: ["npx", "prisma", "migrate", "deploy", "--config", "prisma.sellers.config.ts"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
   api:
     build: .
     restart: unless-stopped
@@ -41,9 +57,12 @@ services:
         required: false
     environment:
       PORT: 3000
-      CLIENTS_DATABASE_URL: postgresql://${POSTGRES_USER:-connexo}:${POSTGRES_PASSWORD:-connexo}@postgres:5432/connexo_clients
-      SELLERS_DATABASE_URL: postgresql://${POSTGRES_USER:-connexo}:${POSTGRES_PASSWORD:-connexo}@postgres:5432/connexo_sellers
+      CLIENTS_DATABASE_URL: postgresql://${POSTGRES_USER:-connexo}:${POSTGRES_PASSWORD}@postgres:5432/connexo_clients
+      SELLERS_DATABASE_URL: postgresql://${POSTGRES_USER:-connexo}:${POSTGRES_PASSWORD}@postgres:5432/connexo_sellers
       REDIS_URL: redis://redis:6379
+      # Las métricas cortan por mes calendario en hora de Ecuador (zona horaria de negocio).
+      TZ: ${TZ:-America/Guayaquil}
+      SELLERS_JWT_SECRET: ${SELLERS_JWT_SECRET:?Define SELLERS_JWT_SECRET en .env}
     ports:
       - "${API_PORT:-3000}:3000"
     depends_on:
@@ -51,6 +70,8 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
 
 volumes:
   postgres-data:

@@ -1,13 +1,164 @@
 // Esquema del contexto "sellers" (antes: proyecto Supabase de la app de vendedores).
-// Los modelos se generan con `pnpm db:pull:sellers` a partir del baseline restaurado
-// (db/baseline/sellers). No se editan a mano hasta terminar la migración.
+// Refleja las migraciones de prisma/sellers/migrations, que replican el esquema real
+// volcado en db/baseline/sellers/schema.sql. Los nombres de tablas y columnas no cambian.
 generator client {
-  provider               = "prisma-client"
-  output                 = "../../src/generated/prisma-sellers"
-  moduleFormat           = "esm"
-  importFileExtension    = "js"
+  provider            = "prisma-client"
+  output              = "../../src/generated/prisma-sellers"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
 }
 
 datasource db {
   provider = "postgresql"
+}
+
+model AcademyCourse {
+  id          String  @id
+  title       String?
+  type        String?
+  url         String?
+  duration    String?
+  description String?
+  questions   Json?
+
+  @@map("academy_courses")
+}
+
+model Profile {
+  id                String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  created_at        DateTime  @default(now()) @db.Timestamptz(6)
+  full_name         String?
+  email             String?   @unique(map: "profiles_email_key")
+  password_hash     String?
+  role              String    @default("SELLER")
+  tier              String?
+  tier_start_date   DateTime? @db.Timestamptz(6)
+  is_certified      Boolean   @default(false)
+  wallet_balance    Decimal   @default(0) @db.Decimal
+  parent_id         String?   @db.Uuid
+  sede_asignada     String?
+  badges            Json?
+  avatar_url        String?
+  ruc               String?
+  terms_accepted_at DateTime? @db.Timestamptz(6)
+  terms_version     String?
+
+  parent            Profile?           @relation("ProfileHierarchy", fields: [parent_id], references: [id], onDelete: SetNull, onUpdate: NoAction, map: "profiles_parent_id_fkey")
+  children          Profile[]          @relation("ProfileHierarchy")
+  sales             Sale[]
+  inventoryRequests InventoryRequest[]
+  notifications     Notification[]
+  payouts           Payout[]
+  pushSubscriptions PushSubscription[]
+
+  @@map("profiles")
+}
+
+model Inventory {
+  id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  created_at       DateTime @default(now()) @db.Timestamptz(6)
+  name             String
+  description      String?
+  category         String?  @default("NFC")
+  stock_quantity   Int      @default(0)
+  unit_type        String?  @default("UNIDAD")
+  detail_packaging String?
+  price            Decimal  @default(0) @db.Decimal
+  sede_id          String?  @default("sede-ec-1")
+
+  @@map("inventory")
+}
+
+model InventoryRequest {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  created_at     DateTime @default(now()) @db.Timestamptz(6)
+  distributor_id String?  @db.Uuid
+  items          Json?
+  status         String?  @default("PENDING")
+  notes          String?
+
+  distributor Profile? @relation(fields: [distributor_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "inventory_requests_distributor_id_fkey")
+
+  @@map("inventory_requests")
+}
+
+model Notification {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id    String   @db.Uuid
+  type       String
+  title      String
+  body       String?
+  url        String?
+  data       Json     @default("{}")
+  read       Boolean  @default(false)
+  created_at DateTime @default(now()) @db.Timestamptz(6)
+
+  user Profile @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "notifications_user_id_fkey")
+
+  @@index([user_id, created_at(sort: Desc)], map: "notifications_user_idx")
+  @@map("notifications")
+}
+
+model Payout {
+  id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  seller_id      String    @db.Uuid
+  period         String
+  concept        String    @default("COMISIONES")
+  amount         Decimal   @db.Decimal(12, 2)
+  status         String    @default("PENDIENTE")
+  invoice_number String?
+  paid_at        DateTime? @db.Timestamptz(6)
+  notes          String?
+  created_at     DateTime  @default(now()) @db.Timestamptz(6)
+
+  seller Profile @relation(fields: [seller_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "payouts_seller_id_fkey")
+
+  @@index([seller_id, period(sort: Desc)], map: "payouts_seller_period_idx")
+  @@map("payouts")
+}
+
+model PushSubscription {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id    String   @db.Uuid
+  endpoint   String
+  p256dh     String
+  auth       String
+  user_agent String?
+  created_at DateTime @default(now()) @db.Timestamptz(6)
+
+  user Profile @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "push_subscriptions_user_id_fkey")
+
+  @@unique([user_id, endpoint], map: "push_subscriptions_user_endpoint_idx")
+  @@index([user_id], map: "push_subscriptions_user_idx")
+  @@map("push_subscriptions")
+}
+
+model Sale {
+  id                String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  created_at        DateTime @default(now()) @db.Timestamptz(6)
+  seller_id         String?  @db.Uuid
+  plan_type         String?
+  amount            Decimal  @default(0) @db.Decimal
+  commission_earned Decimal  @default(0) @db.Decimal
+  customer_name     String?
+  customer_phone    String?
+  customer_email    String?
+  customer_company  String?
+  customer_notes    String?
+  status            String?  @default("COMPLETED")
+  sede_id           String?
+  profile_type      String?  @default("ESTANDAR")
+
+  seller Profile? @relation(fields: [seller_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "sales_seller_id_fkey")
+
+  @@map("sales")
+}
+
+model Sede {
+  id          String   @id @default(dbgenerated("('sede-'::text || (gen_random_uuid())::text)"))
+  created_at  DateTime @default(now()) @db.Timestamptz(6)
+  nombre_sede String?
+  pais        String?
+
+  @@map("sedes")
 }

@@ -1,8 +1,8 @@
 # Baseline de esquema
 
-Aquí se versiona el esquema **real** de los dos proyectos Supabase de origen, tal como
-está en producción. Es la fuente de verdad de la migración: Prisma introspecta desde aquí
-y los tests e2e restauran este esquema antes de correr.
+Aquí se guarda, **solo en local y fuera de git**, el esquema **real** de los dos proyectos Supabase de origen, tal como
+está en producción. Es la fuente de verdad de la migración: las migraciones Prisma lo replican
+y se comparan contra él antes de darlas por buenas.
 
 ```
 db/baseline/
@@ -12,7 +12,10 @@ db/baseline/
 
 Reglas:
 
-- Solo esquema. Los dumps con datos no se versionan (ver `.gitignore`).
+- Nada de esta carpeta se versiona salvo este README (ver `.gitignore`): el esquema y
+  las Edge Functions describen la seguridad de producción.
+- Para regenerarlo: `pg_dump "$URL" --schema-only --no-owner --schema=public -f db/baseline/<contexto>/schema.sql`
+  con un rol de solo lectura.
 - El backend **nunca** escribe en Supabase. Los dumps se generan desde fuera, con
   acceso de solo lectura.
 - No se edita a mano: si cambia el origen, se vuelve a volcar.

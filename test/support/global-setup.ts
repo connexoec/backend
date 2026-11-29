@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import {
   PostgreSqlContainer,
   type StartedPostgreSqlContainer,
@@ -7,11 +8,12 @@ import {
   type StartedRedisContainer,
 } from '@testcontainers/redis';
 import { Client } from 'pg';
+import { TEST_ENV } from './test-env.js';
 
 /**
- * Infra real para los tests e2e: un Postgres (con una base por contexto, como en
- * producción) y un Redis efímeros. Se levantan una vez por corrida.
- * Cuando exista el baseline (db/baseline/*), aquí se restaurará antes de los tests.
+ * Infra real para los tests e2e: un Postgres 17 (una base por contexto, como en
+ * producción) y un Redis efímeros. A la base de sellers se le aplican las
+ * migraciones Prisma reales, que replican el esquema volcado de Supabase.
  */
 let postgres: StartedPostgreSqlContainer;
 let redis: StartedRedisContainer;
@@ -32,10 +34,20 @@ export async function setup(): Promise<void> {
   const sellersUrl = new URL(postgres.getConnectionUri());
   sellersUrl.pathname = '/connexo_sellers';
 
-  process.env.NODE_ENV = 'test';
-  process.env.CLIENTS_DATABASE_URL = postgres.getConnectionUri();
-  process.env.SELLERS_DATABASE_URL = sellersUrl.toString();
-  process.env.REDIS_URL = redis.getConnectionUrl();
+  Object.assign(process.env, TEST_ENV, {
+    CLIENTS_DATABASE_URL: postgres.getConnectionUri(),
+    SELLERS_DATABASE_URL: sellersUrl.toString(),
+    REDIS_URL: redis.getConnectionUrl(),
+  });
+
+  execFileSync(
+    'npx',
+    ['prisma', 'migrate', 'deploy', '--config', 'prisma.sellers.config.ts'],
+    {
+      env: process.env,
+      stdio: 'pipe',
+    },
+  );
 }
 
 export async function teardown(): Promise<void> {

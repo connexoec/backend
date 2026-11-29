@@ -7,6 +7,8 @@ export default defineConfig({
   test: {
     globals: true,
     root: './',
-    include: ['**/*.spec.ts'],
+    include: ['src/**/*.spec.ts'],
+    // Las fechas de corte de métricas dependen de la zona horaria (Ecuador).
+    env: { TZ: 'America/Guayaquil' },
   },
 });

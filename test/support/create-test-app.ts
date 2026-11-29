@@ -1,14 +1,19 @@
 import type { INestApplication } from '@nestjs/common';
-import { Test } from '@nestjs/testing';
+import { Test, type TestingModuleBuilder } from '@nestjs/testing';
 import { AppModule } from '../../src/app.module.js';
 import { configureApp } from '../../src/bootstrap.js';
 
-/** Levanta la app completa con la misma configuración HTTP que producción. */
-export async function createTestApp(): Promise<INestApplication> {
-  const moduleRef = await Test.createTestingModule({
-    imports: [AppModule],
-  }).compile();
-  const app = configureApp(moduleRef.createNestApplication());
+/**
+ * Levanta la app completa con la misma configuración que producción.
+ * `override` permite reemplazar adaptadores externos (p. ej. el envío de push).
+ */
+export async function createTestApp(
+  override: (builder: TestingModuleBuilder) => TestingModuleBuilder = (b) => b,
+): Promise<INestApplication> {
+  const moduleRef = await override(
+    Test.createTestingModule({ imports: [AppModule] }),
+  ).compile();
+  const app = await configureApp(moduleRef.createNestApplication());
   await app.init();
   return app;
 }
