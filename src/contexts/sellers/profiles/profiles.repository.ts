@@ -1,5 +1,6 @@
 import type {
   NewProfile,
+  ProfileCompliance,
   ProfileChanges,
   ProfileListItem,
   ProfileRecord,
@@ -13,6 +14,7 @@ export interface ProfilesRepository {
   findLoginCandidates(normalizedEmail: string): Promise<ProfileWithHash[]>;
   listAll(): Promise<ProfileListItem[]>;
   listChildren(parentId: string): Promise<ProfileListItem[]>;
+  listCompliance(): Promise<ProfileCompliance[]>;
   childIds(parentId: string): Promise<string[]>;
   superAdminIds(): Promise<string[]>;
   create(data: NewProfile): Promise<ProfileRecord>;

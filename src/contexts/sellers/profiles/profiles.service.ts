@@ -56,6 +56,10 @@ export class ProfilesService {
     return this.profiles.listAll();
   }
 
+  listCompliance() {
+    return this.profiles.listCompliance();
+  }
+
   listTeam(parentId: string) {
     return this.profiles.listChildren(parentId);
   }

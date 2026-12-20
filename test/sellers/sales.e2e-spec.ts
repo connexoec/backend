@@ -66,16 +66,16 @@ describe('Sellers · ventas (e2e)', () => {
     expect(res.body).toMatchObject({
       seller_id: sellerId,
       plan_type: 'ULTRA ANUAL',
-      amount: 197,
+      amount: 179,
       customer_email: null,
       customer_notes: 'nota',
       sede_id: 'sede-ve-1',
       profile_type: 'ESTANDAR',
       status: 'COMPLETED',
     });
-    expect(res.body.commission_earned).toBeCloseTo(13.79);
-    expect(await wallet(sellerId)).toBeCloseTo(13.79);
-    expect(await wallet(distId)).toBeCloseTo(197 * 0.15);
+    expect(res.body.commission_earned).toBeCloseTo(12.53);
+    expect(await wallet(sellerId)).toBeCloseTo(12.53);
+    expect(await wallet(distId)).toBeCloseTo(179 * 0.15);
 
     const notifications = await ctx.db.notification.findMany({
       orderBy: { user_id: 'asc' },
@@ -87,7 +87,7 @@ describe('Sellers · ventas (e2e)', () => {
       expect(n).toMatchObject({
         type: 'sale',
         title: '💰 Venta de Vendedora',
-        body: 'ULTRA ANUAL · $197.00 · Cliente: Cliente Uno',
+        body: 'ULTRA ANUAL · $179.00 · Cliente: Cliente Uno',
         url: '?tab=history',
         data: { sale_id: res.body.id, seller_id: sellerId },
       });

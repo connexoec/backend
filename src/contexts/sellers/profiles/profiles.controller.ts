@@ -29,6 +29,12 @@ export class ProfilesController {
     return this.profiles.listAll();
   }
 
+  /** dataService.getCompliance. Va antes de `:id` para que no la capture. */
+  @Get('compliance')
+  compliance() {
+    return this.profiles.listCompliance();
+  }
+
   /** dataService.getProfile */
   @Get(':id')
   get(@Param('id', { schema: uuidParam }) id: string) {

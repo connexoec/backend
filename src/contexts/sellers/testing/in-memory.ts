@@ -97,6 +97,14 @@ export class InMemoryProfilesRepository implements ProfilesRepository {
   async listChildren(parentId: string) {
     return this.rows.filter((r) => r.parent_id === parentId).map(strip);
   }
+  async listCompliance() {
+    return this.rows.map(({ id, ruc, terms_accepted_at, terms_version }) => ({
+      id,
+      ruc,
+      terms_accepted_at,
+      terms_version,
+    }));
+  }
   async childIds(parentId: string) {
     return this.rows.filter((r) => r.parent_id === parentId).map((r) => r.id);
   }

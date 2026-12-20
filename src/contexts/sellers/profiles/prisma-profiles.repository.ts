@@ -9,6 +9,7 @@ import { DuplicateEmailError } from '../shared/errors.js';
 import type {
   NewProfile,
   ProfileChanges,
+  ProfileCompliance,
   ProfileListItem,
   ProfileRecord,
   ProfileWithHash,
@@ -91,6 +92,17 @@ export class PrismaProfilesRepository implements ProfilesRepository {
       ...r,
       wallet_balance: toNumber(r.wallet_balance),
     }));
+  }
+
+  listCompliance(): Promise<ProfileCompliance[]> {
+    return this.db.profile.findMany({
+      select: {
+        id: true,
+        ruc: true,
+        terms_accepted_at: true,
+        terms_version: true,
+      },
+    });
   }
 
   async childIds(parentId: string) {

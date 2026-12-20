@@ -20,6 +20,7 @@ import {
   GLOBAL_SEDE,
   ROLES,
 } from '../shared/sellers.constants.js';
+import type { SellersPrincipal } from './sellers-principal.js';
 import { SellersTokenService } from './sellers-token.service.js';
 
 export type SessionUser = ProfileRecord & { permiso_eliminar_sede?: boolean };
@@ -75,6 +76,29 @@ export class LoginService {
     }
 
     return this.issue(user);
+  }
+
+  /**
+   * dataService.getProfileByEmail: el Super Admin "entra como" otra cuenta sin
+   * su contraseña. Antes leía el perfil directo de Supabase; aquí además emite
+   * el token de esa cuenta, y solo para un Super Admin.
+   */
+  async impersonate(
+    requester: SellersPrincipal,
+    rawEmail: string,
+  ): Promise<LoginResult> {
+    if (requester.role !== ROLES.SUPER_ADMIN) {
+      throw new ForbiddenException(
+        'Solo el Super Admin puede entrar como otra cuenta.',
+      );
+    }
+    const email = (rawEmail || '').trim().toLowerCase();
+    const target = await this.profiles.findByEmail(email);
+    if (!target) throw new NotFoundException('Perfil no encontrado');
+    if (target.role === ROLES.SUPER_ADMIN) {
+      throw new ForbiddenException('No se puede entrar como otro Super Admin.');
+    }
+    return this.issue(target);
   }
 
   private async verifyCredentials(
