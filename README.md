@@ -17,7 +17,7 @@ progreso y las notas de seguridad viven en `docs/private/` (no versionado).
 
 ## Stack
 
-NestJS 12 (ESM) · Prisma 7 (adapter `pg`) · PostgreSQL 17 · Redis 7 (BullMQ, Socket.IO) · Zod · JWT · Vitest · Testcontainers · Docker.
+NestJS 12 (ESM) · Prisma 7 (adapter `pg`) · PostgreSQL 17 · Redis 7 (BullMQ, Socket.IO) · S3 compatible (RustFS en local) · Zod · JWT · Vitest · Testcontainers · Docker.
 
 ## Estructura
 
@@ -46,7 +46,7 @@ los servicios dependen de interfaces, no de Prisma.
 ```bash
 cp .env.example .env          # y completa cada <...>
 pnpm install                 # genera también los clientes Prisma
-docker compose up -d postgres redis
+docker compose up -d postgres redis s3
 pnpm start:dev
 ```
 
@@ -57,7 +57,7 @@ y ajusta las URLs.
 
 ```bash
 pnpm test        # unitarios
-pnpm test:e2e    # e2e: requiere Docker (levanta Postgres y Redis efímeros)
+pnpm test:e2e    # e2e: requiere Docker (levanta Postgres, Redis y S3 efímeros)
 pnpm test:cov
 ```
 

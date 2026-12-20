@@ -5,6 +5,9 @@ const valid = {
   SELLERS_DATABASE_URL: 'postgres://u:p@localhost:5432/sellers',
   REDIS_URL: 'redis://localhost:6379',
   SELLERS_JWT_SECRET: 'x'.repeat(32),
+  CLIENTS_JWT_SECRET: 'y'.repeat(32),
+  STORAGE_ACCESS_KEY: 'key',
+  STORAGE_SECRET_KEY: 'secret',
 };
 
 describe('envSchema', () => {
@@ -30,6 +33,7 @@ describe('envSchema', () => {
     'SELLERS_DATABASE_URL',
     'REDIS_URL',
     'SELLERS_JWT_SECRET',
+    'CLIENTS_JWT_SECRET',
   ] as const)('falla si falta %s', (key) => {
     const { [key]: _omit, ...rest } = valid;
     expect(envSchema.safeParse(rest).success).toBe(false);

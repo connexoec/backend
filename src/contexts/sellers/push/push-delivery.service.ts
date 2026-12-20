@@ -1,4 +1,5 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
+import { endpointHost } from '../../../core/push/web-push.sender.js';
 import {
   PUSH_SENDER,
   PushDeliveryError,
@@ -65,7 +66,7 @@ export class PushDeliveryService {
     const results: DeliveryResult['results'] = [];
     await Promise.all(
       subs.map(async (sub) => {
-        const host = hostOf(sub.endpoint);
+        const host = endpointHost(sub.endpoint);
         try {
           await this.sender.send(sub, payload);
           results.push({ host, ok: true });
@@ -92,13 +93,5 @@ export class PushDeliveryService {
 
     const sent = results.filter((r) => r.ok).length;
     return { ok: true, sent, failed: results.length - sent, results };
-  }
-}
-
-function hostOf(endpoint: string): string {
-  try {
-    return new URL(endpoint).host;
-  } catch {
-    return '?';
   }
 }
