@@ -3,7 +3,7 @@ import { Module } from '@nestjs/common';
 import { SellersAuthModule } from '../auth/sellers-auth.module.js';
 import { PrismaPushSubscriptionsRepository } from './prisma-push-subscriptions.repository.js';
 import { PushDeliveryService } from './push-delivery.service.js';
-import { PUSH_SENDER, WebPushSender } from './push-sender.js';
+import { sellersPushSenderProvider } from './push-sender.js';
 import { PUSH_SUBSCRIPTIONS_REPOSITORY } from './push-subscriptions.repository.js';
 import { PushSubscriptionsController } from './push.controller.js';
 import {
@@ -22,7 +22,7 @@ import {
     PushDeliveryService,
     PushEnqueueListener,
     PushProcessor,
-    { provide: PUSH_SENDER, useClass: WebPushSender },
+    sellersPushSenderProvider,
     {
       provide: PUSH_SUBSCRIPTIONS_REPOSITORY,
       useClass: PrismaPushSubscriptionsRepository,

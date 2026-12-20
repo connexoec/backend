@@ -33,6 +33,20 @@ services:
       timeout: 3s
       retries: 10
 
+  # Almacenamiento S3 compatible para desarrollo y autoalojamiento (RustFS).
+  # En producción puede reemplazarse por cualquier S3 (AWS S3, Cloudflare R2…)
+  # cambiando solo las variables STORAGE_*.
+  s3:
+    image: rustfs/rustfs@sha256:69bd3c4d8d79b74723bfd68c9fbd9085155d4d4b44a5a136d87502f3075cc68c
+    restart: unless-stopped
+    environment:
+      RUSTFS_ACCESS_KEY: ${STORAGE_ACCESS_KEY:?Define STORAGE_ACCESS_KEY en .env}
+      RUSTFS_SECRET_KEY: ${STORAGE_SECRET_KEY:?Define STORAGE_SECRET_KEY en .env}
+    volumes:
+      - s3-data:/data
+    ports:
+      - "127.0.0.1:${S3_PORT:-9000}:9000"
+
   # Aplica las migraciones Prisma y termina. La API arranca solo si salió bien.
   migrate:
     build:
@@ -42,8 +56,12 @@ services:
       - path: .env
         required: false
     environment:
+      CLIENTS_DATABASE_URL: postgresql://${POSTGRES_USER:-connexo}:${POSTGRES_PASSWORD}@postgres:5432/connexo_clients
       SELLERS_DATABASE_URL: postgresql://${POSTGRES_USER:-connexo}:${POSTGRES_PASSWORD}@postgres:5432/connexo_sellers
-    command: ["npx", "prisma", "migrate", "deploy", "--config", "prisma.sellers.config.ts"]
+    command:
+      - sh
+      - -c
+      - npx prisma migrate deploy --config prisma.clients.config.ts && npx prisma migrate deploy --config prisma.sellers.config.ts
     depends_on:
       postgres:
         condition: service_healthy
@@ -63,6 +81,10 @@ services:
       # Las métricas cortan por mes calendario en hora de Ecuador (zona horaria de negocio).
       TZ: ${TZ:-America/Guayaquil}
       SELLERS_JWT_SECRET: ${SELLERS_JWT_SECRET:?Define SELLERS_JWT_SECRET en .env}
+      CLIENTS_JWT_SECRET: ${CLIENTS_JWT_SECRET:?Define CLIENTS_JWT_SECRET en .env}
+      STORAGE_ENDPOINT: ${STORAGE_ENDPOINT:-http://s3:9000}
+      STORAGE_ACCESS_KEY: ${STORAGE_ACCESS_KEY:?Define STORAGE_ACCESS_KEY en .env}
+      STORAGE_SECRET_KEY: ${STORAGE_SECRET_KEY:?Define STORAGE_SECRET_KEY en .env}
     ports:
       - "${API_PORT:-3000}:3000"
     depends_on:
@@ -72,7 +94,10 @@ services:
         condition: service_healthy
       migrate:
         condition: service_completed_successfully
+      s3:
+        condition: service_started
 
 volumes:
   postgres-data:
   redis-data:
+  s3-data:
