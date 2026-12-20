@@ -85,7 +85,7 @@ export class ScenarioSeederService {
       annual: boolean,
       monthOffset = 0,
     ): NewSale => {
-      const amount = planKey === 'PRO' ? (annual ? 97 : 9) : annual ? 197 : 17;
+      const amount = planKey === 'PRO' ? (annual ? 97 : 9) : annual ? 179 : 17;
       const name =
         CUSTOMER_NAMES[Math.floor(this.random() * CUSTOMER_NAMES.length)];
       // En el mes en curso las ventas no pueden ser futuras: entre el día 1 y hoy.

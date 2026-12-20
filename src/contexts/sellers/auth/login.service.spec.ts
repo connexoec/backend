@@ -97,4 +97,32 @@ describe('LoginService', () => {
     await service.login('master@connexo.ec', 'maestra');
     expect(profiles.rows).toHaveLength(1);
   });
+
+  describe('impersonate', () => {
+    const admin = { sub: 'a', email: 'master@connexo.ec', role: 'SUPER_ADMIN' };
+
+    it('el Super Admin recibe el perfil y el token de la cuenta', async () => {
+      profiles.add(profile({ email: 'v1@connexo.ec', role: 'SELLER' }));
+      const result = await service.impersonate(admin, ' V1@connexo.ec ');
+      expect(result.user.email).toBe('v1@connexo.ec');
+      expect(result.token).toBe('jwt');
+    });
+
+    it('otro rol no puede', async () => {
+      profiles.add(profile({ email: 'v1@connexo.ec', role: 'SELLER' }));
+      await expect(
+        service.impersonate({ ...admin, role: 'DISTRIBUTOR' }, 'v1@connexo.ec'),
+      ).rejects.toThrow(ForbiddenException);
+    });
+
+    it('no entra como otro Super Admin ni a cuentas inexistentes', async () => {
+      profiles.add(profile({ email: 'otro@connexo.ec', role: 'SUPER_ADMIN' }));
+      await expect(
+        service.impersonate(admin, 'otro@connexo.ec'),
+      ).rejects.toThrow(ForbiddenException);
+      await expect(service.impersonate(admin, 'nadie@x.com')).rejects.toThrow(
+        NotFoundException,
+      );
+    });
+  });
 });

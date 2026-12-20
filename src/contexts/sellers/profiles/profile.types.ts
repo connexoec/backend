@@ -38,6 +38,12 @@ export type ProfileListItem = Pick<
   | 'badges'
 >;
 
+/** RUC y aceptación de términos de un perfil (dataService.getCompliance). */
+export type ProfileCompliance = Pick<
+  ProfileRecord,
+  'id' | 'ruc' | 'terms_accepted_at' | 'terms_version'
+>;
+
 export interface ProfileWithHash extends ProfileRecord {
   password_hash: string | null;
 }

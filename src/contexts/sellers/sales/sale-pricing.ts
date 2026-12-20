@@ -6,7 +6,7 @@ export type BillingCycle = 'monthly' | 'annually';
 
 const PRICES: Record<string, { monthly: number; annually: number }> = {
   PRO: { monthly: 9.0, annually: 97.0 },
-  ULTRA: { monthly: 17.0, annually: 197.0 },
+  ULTRA: { monthly: 17.0, annually: 179.0 },
   CONNECTA: { monthly: 0, annually: 0 },
 };
 

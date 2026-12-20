@@ -11,7 +11,7 @@ describe('sale-pricing (paridad con dataService.registerSale)', () => {
     ['PRO', 'monthly', 9],
     ['PRO', 'annually', 97],
     ['ULTRA', 'monthly', 17],
-    ['ULTRA', 'annually', 197],
+    ['ULTRA', 'annually', 179],
     ['CONNECTA', 'annually', 0],
     ['OTRO', 'monthly', 0],
   ] as const)('precio base %s %s = %d', (plan, cycle, price) => {

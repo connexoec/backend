@@ -71,7 +71,7 @@ describe('SalesService', () => {
     });
     expect(result).toMatchObject({
       plan_type: 'ULTRA ANUAL',
-      amount: 197,
+      amount: 179,
       commission_earned: 0,
     });
     expect(profiles.get(seller.id)!.wallet_balance).toBe(0);
@@ -84,8 +84,8 @@ describe('SalesService', () => {
 
     await service.register({ userId: seller.id, planKey: 'ULTRA', customer });
 
-    expect(profiles.get(seller.id)!.wallet_balance).toBeCloseTo(197 * 0.07);
-    expect(profiles.get(dist.id)!.wallet_balance).toBeCloseTo(197 * 0.15);
+    expect(profiles.get(seller.id)!.wallet_balance).toBeCloseTo(179 * 0.07);
+    expect(profiles.get(dist.id)!.wallet_balance).toBeCloseTo(179 * 0.15);
   });
 
   it('padre no certificado o vendedor no gana override', async () => {
